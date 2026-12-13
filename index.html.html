@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexiMontessori Studio PRO (Commercial & Homeschool Edition)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --accent: #d97706;
+    --vowel-color: #dc2626;
+    --consonant-color: #1d4ed8;
+    --bg-app: #f1f5f9;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Top Navigation Bar */
+  header.topbar {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444 0%, #3b82f6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-edition {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-free { background: #fef3c7; color: #92400e; }
+  .badge-pro { background: #dcfce7; color: #166534; }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-pdf { background: #2563eb; color: #fff; }
+  .btn-pdf:hover { background: #1d4ed8; }
+  .btn-png { background: #0d9488; color: #fff; }
+  .btn-png:hover { background: #0f766e; }
+  .btn-print { background: #334155; color: #fff; border: 1px solid #475569; }
+  .btn-print:hover { background: #475569; }
+  .btn-upgrade {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+  }
+  .btn-upgrade:hover { filter: brightness(1.06); }
+
+  /* Main Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    flex: 1;
+  }
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* Control Sidebar */
+  aside.sidebar {
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    padding: 18px;
+    overflow-y: auto;
+    max-height: calc(100vh - 64px);
+    position: sticky;
+    top: 64px;
+  }
+  @media (max-width: 980px) {
+    aside.sidebar { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+
+  .upgrade-banner {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .upgrade-banner h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #92400e;
+  }
+  .upgrade-banner p {
+    margin: 0 0 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #78350f;
+  }
+  .upgrade-banner a {
+    display: block;
+    text-align: center;
+    background: #d97706;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  .upgrade-banner a:hover { background: #b45309; }
+
+  .section-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 14px;
+    background: #f8fafc;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #1e3a8a;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .field input[type="text"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: #0f172a;
+  }
+  .field textarea { resize: vertical; min-height: 76px; }
+  .field input[type="range"] { width: 100%; accent-color: #2563eb; }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .chip-btn {
+    background: #e0e7ff;
+    color: #1e3a8a;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip-btn:hover { background: #c7d2fe; }
+
+  .swatch-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    cursor: pointer;
+    position: relative;
+  }
+  .swatch.active {
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2563eb;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    padding: 4px 0;
+  }
+  .toggle-row input { width: 16px; height: 16px; accent-color: #2563eb; }
+
+  /* Preview Stage */
+  main.preview-stage {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .status-bar {
+    width: 100%;
+    max-width: 816px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #475569;
+  }
+
+  /* Printable Worksheet Sheet */
+  #worksheet-page {
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    padding: 0.55in;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #111827;
+    transition: background-color 0.2s ease;
+    overflow: hidden;
+  }
+  #worksheet-page.paper-letter {
+    width: 8.5in;
+    min-height: 11in;
+  }
+  #worksheet-page.paper-a4 {
+    width: 210mm;
+    min-height: 297mm;
+  }
+
+  /* Fonts */
+  .font-opendyslexic { font-family: 'OpenDyslexic', 'Comic Neue', sans-serif; }
+  .font-lexend { font-family: 'Lexend', sans-serif; }
+  .font-andika { font-family: 'Andika', sans-serif; }
+  .font-comic { font-family: 'Comic Neue', cursive, sans-serif; }
+
+  /* Worksheet Header */
+  .ws-header {
+    border-bottom: 2.5px solid #1e293b;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 2;
+  }
+  .ws-top-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .ws-meta-field {
+    flex: 1;
+    border-bottom: 1.5px solid #475569;
+    padding-bottom: 3px;
+    font-weight: 600;
+  }
+  .ws-title {
+    margin: 4px 0 4px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .ws-instructions {
+    margin: 0;
+    font-size: 14px;
+    color: #334155;
+  }
+  .montessori-legend {
+    display: inline-flex;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.75);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+  }
+
+  /* Worksheet Body */
+  .ws-body {
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Phonics Cards Grid */
+  .phonics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .phonics-card {
+    border: 1.8px solid #94a3b8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.72);
+    break-inside: avoid;
+  }
+  .phonics-word-display {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .elkonin-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .elkonin-box {
+    width: 34px;
+    height: 34px;
+    border: 2px solid #334155;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .trace-line {
+    font-size: 26px;
+    color: #94a3b8;
+    letter-spacing: 3px;
+    border-bottom: 1.5px dashed #64748b;
+    padding-bottom: 2px;
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+  .primary-lines {
+    height: 36px;
+    border-top: 1.5px solid #2563eb;
+    border-bottom: 1.5px solid #dc2626;
+    position: relative;
+    margin-top: 4px;
+  }
+  .primary-lines::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    border-top: 1.5px dashed #93c5fd;
+  }
+
+  /* Syllable Builder */
+  .syllable-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .syllable-row {
+    border: 1.8px solid #94a3b8;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    break-inside: avoid;
+  }
+  .syllable-chunks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .syllable-scoop {
+    font-size: 26px;
+    font-weight: 700;
+    padding: 4px 12px 8px;
+    border-bottom: 3.5px solid #0284c7;
+    border-radius: 0 0 18px 18px;
+    background: rgba(224, 242, 254, 0.45);
+  }
+  .syllable-write {
+    min-width: 210px;
+    border-bottom: 2px solid #475569;
+    height: 34px;
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 2px;
+  }
+
+  /* Reading Passage */
+  .passage-box {
+    border: 2px solid #94a3b8;
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: rgba(255,255,255,0.8);
+    margin-bottom: 18px;
+  }
+  .passage-line {
+    padding: 7px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 19px;
+  }
+  .reading-ruler-on .passage-line:nth-child(odd) {
+    background: rgba(254, 240, 138, 0.55);
+  }
+  .reading-ruler-on .passage-line:nth-child(even) {
+    background: rgba(219, 234, 254, 0.45);
+  }
+  .comp-questions {
+    border: 1.8px solid #94a3b8;
+    border-radius: 12px;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.75);
+  }
+  .comp-questions h4 { margin: 0 0 10px; font-size: 16px; }
+  .q-item { margin-bottom: 14px; font-size: 15px; }
+  .q-answer-line {
+    border-bottom: 1.5px solid #475569;
+    height: 24px;
+    margin-top: 4px;
+  }
+
+  /* Montessori Math */
+  .math-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .math-card {
+    border: 1.8px solid #94a3b8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.78);
+    break-inside: avoid;
+  }
+  .math-equation {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .math-ans-box {
+    display: inline-block;
+    width: 44px;
+    height: 32px;
+    border: 2px solid #1e293b;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .ten-frame {
+    display: grid;
+    grid-template-columns: repeat(5, 24px);
+    grid-template-rows: repeat(2, 24px);
+    border: 2px solid #1e293b;
+    width: fit-content;
+    margin-top: 6px;
+    background: #fff;
+  }
+  .tf-cell {
+    border: 1px solid #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bead-red { width: 15px; height: 15px; border-radius: 50%; background: #dc2626; }
+  .bead-blue { width: 15px; height: 15px; border-radius: 50%; background: #2563eb; }
+  .golden-beads-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .ten-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: #fef3c7;
+    border: 1px solid #b45309;
+    padding: 2px;
+    border-radius: 4px;
+  }
+  .golden-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    border: 1px solid #92400e;
+  }
+  .unit-beads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    max-width: 70px;
+  }
+  .unit-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #16a34a;
+    border: 1px solid #14532d;
+  }
+
+  /* Footer & Watermark */
+  .ws-footer {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #475569;
+    position: relative;
+    z-index: 2;
+  }
+  
+
+  /* Toast notification */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; }
+
+  @media print {
+    body { background: #fff !important; }
+    header.topbar, aside.sidebar, .status-bar, #toast { display: none !important; }
+    .workspace { display: block !important; }
+    main.preview-stage { padding: 0 !important; margin: 0 !important; }
+    #worksheet-page {
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 100% !important;
+      min-height: auto !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">LM</div>
+    <div>
+      <h1>LexiMontessori Studio <span class="badge-edition badge-pro">Pro License</span></h1>
+      <p>Dyslexia-Friendly &amp; Montessori Printable Worksheet Generator (100% Client-Side)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    
+    <button class="btn btn-pdf" onclick="downloadPDF()">Download PDF</button>
+    <button class="btn btn-png" onclick="downloadPNG()">Export PNG (300 DPI)</button>
+    <button class="btn btn-print" onclick="printWorksheet()">Print</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    
+
+    <div class="section-box">
+      <div class="section-title">1. Worksheet Mode &amp; Paper</div>
+      <div class="field">
+        <label>Generator Mode</label>
+        <select id="modeSelect" onchange="onModeChange()">
+          <option value="phonics">Phonics &amp; Sight Words (Elkonin + Trace)</option>
+          <option value="syllables">Montessori Syllable Scooping</option>
+          <option value="reading">Decodable Reading Passage + Questions</option>
+          <option value="math">Montessori Math (Beads &amp; Ten-Frames)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Paper Size Standard</label>
+        <select id="paperSize" onchange="renderWorksheet()">
+          <option value="letter">US Letter (8.5 x 11 in) — North America</option>
+          <option value="a4">A4 (210 x 297 mm) — UK / EU / AU</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Worksheet Title</label>
+        <input type="text" id="wsTitleInput" value="Phonics &amp; Sight Word Practice" oninput="renderWorksheet()">
+      </div>
+      <div class="field">
+        <label>Student Instructions</label>
+        <input type="text" id="wsInstInput" value="Say each word aloud, tap the sounds in the boxes, trace, and write." oninput="renderWorksheet()">
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title">2. Dyslexia &amp; Montessori Visuals</div>
+      <div class="field">
+        <label>Dyslexia-Friendly Font</label>
+        <select id="fontSelect" onchange="renderWorksheet()">
+          <option value="font-opendyslexic">OpenDyslexic (Weighted Bottom)</option>
+          <option value="font-lexend">Lexend (Reading Fluency)</option>
+          <option value="font-andika">Andika (Clear Literacy Print)</option>
+          <option value="font-comic">Comic Neue (Single-Storey a &amp; g)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Letter Spacing <span id="lsVal">1.5px</span></label>
+        <input type="range" id="letterSpacing" min="0" max="6" step="0.5" value="1.5" oninput="renderWorksheet()">
+      </div>
+      <div class="field">
+        <label>Word Spacing <span id="wsVal">4px</span></label>
+        <input type="range" id="wordSpacing" min="0" max="16" step="1" value="4" oninput="renderWorksheet()">
+      </div>
+      <div class="field">
+        <label>Line Height <span id="lhVal">1.6</span></label>
+        <input type="range" id="lineHeight" min="1.2" max="2.4" step="0.1" value="1.6" oninput="renderWorksheet()">
+      </div>
+      <div class="toggle-row">
+        <span>Montessori Color-Coding (Red Vowels / Blue Consonants)</span>
+        <input type="checkbox" id="montessoriColors" checked onchange="renderWorksheet()">
+      </div>
+      <div class="toggle-row" id="rulerToggleWrap" style="display:none;">
+        <span>Reading Ruler Line Highlight</span>
+        <input type="checkbox" id="readingRuler" checked onchange="renderWorksheet()">
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>Irlen Syndrome Anti-Glare Paper Tint</label>
+        <div class="swatch-group" id="tintSwatches">
+          <div class="swatch active" data-color="#ffffff" style="background:#ffffff;" title="Pure White (Ink Saver)" onclick="selectTint(this)"></div>
+          <div class="swatch" data-color="#fdf8e8" style="background:#fdf8e8;" title="Pastel Cream" onclick="selectTint(this)"></div>
+          <div class="swatch" data-color="#fef9c3" style="background:#fef9c3;" title="Soft Yellow" onclick="selectTint(this)"></div>
+          <div class="swatch" data-color="#e0f2fe" style="background:#e0f2fe;" title="Pale Sky Blue" onclick="selectTint(this)"></div>
+          <div class="swatch" data-color="#dcfce7" style="background:#dcfce7;" title="Mint Green" onclick="selectTint(this)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-box" id="contentControls">
+      <!-- Dynamic Content Inputs -->
+    </div>
+  </aside>
+
+  <main class="preview-stage">
+    <div class="status-bar">
+      <span>Live Print Preview — Exact Page Ratio</span>
+      <span id="statusEditionNote">Pro Licensed • Watermark-Free & Commercial Ready</span>
+    </div>
+
+    <div id="worksheet-page" class="paper-letter font-opendyslexic">
+      
+      <div>
+        <div class="ws-header">
+          <div class="ws-top-meta">
+            <div class="ws-meta-field">Name:</div>
+            <div class="ws-meta-field" style="max-width: 210px;">Date: ____ / ____ / 202__</div>
+          </div>
+          <h2 class="ws-title" id="previewTitle">Phonics &amp; Sight Word Practice</h2>
+          <p class="ws-instructions" id="previewInstructions">Say each word aloud, tap the sounds in the boxes, trace, and write.</p>
+          <div class="montessori-legend" id="legendBox">
+            <span style="color:#dc2626;">● Vowels (a, e, i, o, u)</span>
+            <span style="color:#1d4ed8;">● Consonants</span>
+          </div>
+        </div>
+
+        <div class="ws-body" id="wsBody"></div>
+      </div>
+
+      <div class="ws-footer">
+        <span>Montessori &amp; Dyslexia Accessible Learning Resource</span>
+        <span>LexiMontessori Studio PRO • Licensed Homeschool & Classroom Edition</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let selectedPaperTint = '#ffffff';
+
+  const presets = {
+    phonics: {
+      cvc: "cat, bat, mat, sun, pig, dog, map, bed",
+      dolch: "the, and, said, you, where, look, come, play",
+      digraphs: "ship, chat, thin, whale, brush, chick, path, shell"
+    },
+    syllables: {
+      two: "rab-bit, nap-kin, bas-ket, sun-set, pic-nic, mag-net",
+      three: "fan-tas-tic, el-e-phant, but-ter-fly, oc-to-pus, um-brel-la"
+    },
+    reading: {
+      story1: {
+        text: "Sam has a big red hen on his farm.
+The hen sits in a soft nest of hay.
+Every morning, Sam feeds the hen fresh corn.
+The happy hen clucks and lays one brown egg.",
+        q1: "1. What color is Sam's hen?",
+        q2: "2. Where does the hen sit?",
+        q3: "3. What does Sam feed the hen every morning?"
+      }
+    },
+    math: {
+      tenframes: "4 + 3 = ?
+5 + 4 = ?
+6 + 2 = ?
+7 + 3 = ?
+8 - 3 = ?
+9 - 4 = ?",
+      golden: "14 + 12 = ?
+23 + 15 = ?
+31 + 14 = ?
+25 + 22 = ?
+36 - 12 = ?
+45 - 21 = ?"
+    }
+  };
+
+  let stateData = {
+    phonicsWords: presets.phonics.cvc,
+    syllableWords: presets.syllables.two,
+    passageText: presets.reading.story1.text,
+    q1: presets.reading.story1.q1,
+    q2: presets.reading.story1.q2,
+    q3: presets.reading.story1.q3,
+    mathStyle: "tenframes",
+    mathProblems: presets.math.tenframes
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function selectTint(el) {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    selectedPaperTint = el.dataset.color;
+    renderWorksheet();
+  }
+
+  function onModeChange() {
+    const mode = document.getElementById('modeSelect').value;
+    const titleEl = document.getElementById('wsTitleInput');
+    const instEl = document.getElementById('wsInstInput');
+    const rulerWrap = document.getElementById('rulerToggleWrap');
+
+    rulerWrap.style.display = (mode === 'reading') ? 'flex' : 'none';
+
+    if (mode === 'phonics') {
+      titleEl.value = "Phonics & Sight Word Practice";
+      instEl.value = "Say each word aloud, tap the sounds in the boxes, trace, and write.";
+    } else if (mode === 'syllables') {
+      titleEl.value = "Montessori Syllable Division";
+      instEl.value = "Read each syllable scoop, clap the beats, and write the whole word.";
+    } else if (mode === 'reading') {
+      titleEl.value = "Decodable Reading Comprehension";
+      instEl.value = "Read the passage carefully using the line guide, then answer the questions.";
+    } else if (mode === 'math') {
+      titleEl.value = "Montessori Visual Math";
+      instEl.value = "Count the beads or counters to solve each equation.";
+    }
+    buildContentControls();
+    renderWorksheet();
+  }
+
+  function buildContentControls() {
+    const mode = document.getElementById('modeSelect').value;
+    const container = document.getElementById('contentControls');
+
+    if (mode === 'phonics') {
+      container.innerHTML = `
+        <div class="section-title">3. Word List (Up to 8 Words)</div>
+        <div class="field">
+          <label>Enter Words (Comma Separated)</label>
+          <textarea id="phonicsInput" oninput="stateData.phonicsWords=this.value; renderWorksheet();">${stateData.phonicsWords}</textarea>
+          <div class="preset-row">
+            <button type="button" class="chip-btn" onclick="applyPreset('phonics','cvc')">CVC Words</button>
+            <button type="button" class="chip-btn" onclick="applyPreset('phonics','dolch')">Dolch Sight Words</button>
+            <button type="button" class="chip-btn" onclick="applyPreset('phonics','digraphs')">Digraphs (sh/ch/th)</button>
+          </div>
+        </div>
+      `;
+    } else if (mode === 'syllables') {
+      container.innerHTML = `
+        <div class="section-title">3. Syllable Words (Use Hyphens)</div>
+        <div class="field">
+          <label>Split Syllables with "-" (Comma Separated)</label>
+          <textarea id="syllableInput" oninput="stateData.syllableWords=this.value; renderWorksheet();">${stateData.syllableWords}</textarea>
+          <div class="preset-row">
+            <button type="button" class="chip-btn" onclick="applyPreset('syllables','two')">2-Syllable Words</button>
+            <button type="button" class="chip-btn" onclick="applyPreset('syllables','three')">3-Syllable Words</button>
+          </div>
+        </div>
+      `;
+    } else if (mode === 'reading') {
+      container.innerHTML = `
+        <div class="section-title">3. Reading Passage &amp; Questions</div>
+        <div class="field">
+          <label>Story Text (Each line becomes a reading strip)</label>
+          <textarea id="passageInput" oninput="stateData.passageText=this.value; renderWorksheet();">${stateData.passageText}</textarea>
+        </div>
+        <div class="field">
+          <label>Question 1</label>
+          <input type="text" value="${stateData.q1}" oninput="stateData.q1=this.value; renderWorksheet();">
+        </div>
+        <div class="field">
+          <label>Question 2</label>
+          <input type="text" value="${stateData.q2}" oninput="stateData.q2=this.value; renderWorksheet();">
+        </div>
+        <div class="field">
+          <label>Question 3</label>
+          <input type="text" value="${stateData.q3}" oninput="stateData.q3=this.value; renderWorksheet();">
+        </div>
+      `;
+    } else if (mode === 'math') {
+      container.innerHTML = `
+        <div class="section-title">3. Montessori Math Setup</div>
+        <div class="field">
+          <label>Visual Manipulative Style</label>
+          <select id="mathStyleSelect" onchange="onMathStyleChange(this.value)">
+            <option value="tenframes" ${stateData.mathStyle==='tenframes'?'selected':''}>Ten-Frame Counters (Numbers 1–10)</option>
+            <option value="golden" ${stateData.mathStyle==='golden'?'selected':''}>Montessori Golden Beads (Tens &amp; Units)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Equations (One per line, e.g., 4 + 3 = ?)</label>
+          <textarea id="mathInput" oninput="stateData.mathProblems=this.value; renderWorksheet();">${stateData.mathProblems}</textarea>
+        </div>
+      `;
+    }
+  }
+
+  function applyPreset(cat, key) {
+    if (cat === 'phonics') {
+      stateData.phonicsWords = presets.phonics[key];
+      document.getElementById('phonicsInput').value = stateData.phonicsWords;
+    } else if (cat === 'syllables') {
+      stateData.syllableWords = presets.syllables[key];
+      document.getElementById('syllableInput').value = stateData.syllableWords;
+    }
+    renderWorksheet();
+  }
+
+  function onMathStyleChange(val) {
+    stateData.mathStyle = val;
+    stateData.mathProblems = presets.math[val];
+    document.getElementById('mathInput').value = stateData.mathProblems;
+    renderWorksheet();
+  }
+
+  function formatMontessoriText(text, useColors) {
+    if (!useColors) return escapeHtml(text);
+    const vowels = new Set(['a','e','i','o','u','A','E','I','O','U']);
+    let out = '';
+    for (const ch of text) {
+      if (/[a-zA-Z]/.test(ch)) {
+        const color = vowels.has(ch) ? '#dc2626' : '#1d4ed8';
+        out += `<span style="color:${color};">${ch}</span>`;
+      } else {
+        out += escapeHtml(ch);
+      }
+    }
+    return out;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderWorksheet() {
+    const page = document.getElementById('worksheet-page');
+    const mode = document.getElementById('modeSelect').value;
+    const paper = document.getElementById('paperSize').value;
+    const fontClass = document.getElementById('fontSelect').value;
+    const ls = document.getElementById('letterSpacing').value;
+    const ws = document.getElementById('wordSpacing').value;
+    const lh = document.getElementById('lineHeight').value;
+    const useColors = document.getElementById('montessoriColors').checked;
+
+    document.getElementById('lsVal').textContent = ls + 'px';
+    document.getElementById('wsVal').textContent = ws + 'px';
+    document.getElementById('lhVal').textContent = lh;
+
+    page.className = `${paper === 'a4' ? 'paper-a4' : 'paper-letter'} ${fontClass}`;
+    page.style.backgroundColor = selectedPaperTint;
+    page.style.letterSpacing = ls + 'px';
+    page.style.wordSpacing = ws + 'px';
+    page.style.lineHeight = lh;
+
+    document.getElementById('previewTitle').textContent = document.getElementById('wsTitleInput').value;
+    document.getElementById('previewInstructions').textContent = document.getElementById('wsInstInput').value;
+    document.getElementById('legendBox').style.display = (useColors && mode !== 'math') ? 'inline-flex' : 'none';
+
+    const body = document.getElementById('wsBody');
+
+    if (mode === 'phonics') {
+      const words = stateData.phonicsWords.split(',').map(w => w.trim()).filter(Boolean).slice(0, 8);
+      body.innerHTML = `<div class="phonics-grid">` + words.map(w => {
+        const boxes = Array.from({length: Math.min(w.length, 7)}).map(() => `<div class="elkonin-box"></div>`).join('');
+        return `
+          <div class="phonics-card">
+            <div class="phonics-word-display">${formatMontessoriText(w, useColors)}</div>
+            <div class="elkonin-row">${boxes}</div>
+            <div class="trace-line">${escapeHtml(w)}</div>
+            <div class="primary-lines"></div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    } else if (mode === 'syllables') {
+      const items = stateData.syllableWords.split(',').map(w => w.trim()).filter(Boolean).slice(0, 6);
+      body.innerHTML = `<div class="syllable-list">` + items.map(item => {
+        const parts = item.split('-').map(p => p.trim()).filter(Boolean);
+        const scoops = parts.map(p => `<span class="syllable-scoop">${formatMontessoriText(p, useColors)}</span>`).join('');
+        return `
+          <div class="syllable-row">
+            <div class="syllable-chunks">${scoops}</div>
+            <div class="syllable-write">Write word:</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    } else if (mode === 'reading') {
+      const rulerOn = document.getElementById('readingRuler').checked;
+      const lines = stateData.passageText.split('\n').map(l => l.trim()).filter(Boolean);
+      body.innerHTML = `
+        <div class="passage-box ${rulerOn ? 'reading-ruler-on' : ''}">
+          ${lines.map(l => `<div class="passage-line">${formatMontessoriText(l, useColors)}</div>`).join('')}
+        </div>
+        <div class="comp-questions">
+          <h4>Reading Check</h4>
+          <div class="q-item">${escapeHtml(stateData.q1)}<div class="q-answer-line"></div></div>
+          <div class="q-item">${escapeHtml(stateData.q2)}<div class="q-answer-line"></div></div>
+          <div class="q-item">${escapeHtml(stateData.q3)}<div class="q-answer-line"></div></div>
+        </div>
+      `;
+    } else if (mode === 'math') {
+      const probs = stateData.mathProblems.split('\n').map(p => p.trim()).filter(Boolean).slice(0, 6);
+      body.innerHTML = `<div class="math-grid">` + probs.map(p => {
+        const match = p.match(/(\d+)\s*([+\-])\s*(\d+)/);
+        let visualHtml = '';
+        if (match) {
+          const a = parseInt(match[1], 10);
+          const op = match[2];
+          const b = parseInt(match[3], 10);
+          if (stateData.mathStyle === 'tenframes') {
+            let cells = '';
+            for (let i = 0; i < 10; i++) {
+              let dot = '';
+              if (op === '+') {
+                if (i < a) dot = '<span class="bead-red"></span>';
+                else if (i < a + b) dot = '<span class="bead-blue"></span>';
+              } else {
+                if (i < a) dot = `<span class="bead-red" style="${i >= a - b ? 'opacity:0.25;outline:2px dashed #dc2626;' : ''}"></span>`;
+              }
+              cells += `<div class="tf-cell">${dot}</div>`;
+            }
+            visualHtml = `<div class="ten-frame">${cells}</div>`;
+          } else {
+            visualHtml = `
+              <div class="golden-beads-wrap">
+                ${renderGoldenNumber(a)}
+                <span style="font-weight:800;font-size:18px;">${op}</span>
+                ${renderGoldenNumber(b)}
+              </div>
+            `;
+          }
+        }
+        const eqDisplay = escapeHtml(p).replace('?', '<span class="math-ans-box"></span>');
+        return `
+          <div class="math-card">
+            <div class="math-equation">${eqDisplay}</div>
+            ${visualHtml}
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+  }
+
+  function renderGoldenNumber(num) {
+    const tens = Math.floor(Math.min(num, 59) / 10);
+    const units = Math.min(num, 59) % 10;
+    let html = '';
+    for (let t = 0; t < tens; t++) {
+      html += `<div class="ten-bar">${'<span class="golden-dot"></span>'.repeat(10)}</div>`;
+    }
+    if (units > 0) {
+      html += `<div class="unit-beads">${'<span class="unit-dot"></span>'.repeat(units)}</div>`;
+    }
+    return html;
+  }
+
+  async function downloadPDF() {
+    showToast('Generating high-resolution PDF...');
+    const page = document.getElementById('worksheet-page');
+    const paper = document.getElementById('paperSize').value;
+    const canvas = await html2canvas(page, { scale: 2.5, useCORS: true, backgroundColor: selectedPaperTint });
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: paper === 'a4' ? 'a4' : 'letter'
+    });
+    const pdfW = pdf.internal.pageSize.getWidth();
+    const pdfH = pdf.internal.pageSize.getHeight();
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfW, pdfH);
+    pdf.save(`LexiMontessori-Worksheet-${paper.toUpperCase()}.pdf`);
+    showToast('PDF downloaded successfully!');
+  }
+
+  async function downloadPNG() {
+    showToast('Rendering 300 DPI PNG image...');
+    const page = document.getElementById('worksheet-page');
+    const canvas = await html2canvas(page, { scale: 3, useCORS: true, backgroundColor: selectedPaperTint });
+    const link = document.createElement('a');
+    link.download = 'LexiMontessori-Worksheet-300DPI.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('PNG image downloaded!');
+  }
+
+  function printWorksheet() {
+    try {
+      window.print();
+    } catch (e) {
+      downloadPDF();
+    }
+  }
+
+  // Initialize
+  buildContentControls();
+  renderWorksheet();
+</script>
+</body>
+</html>
